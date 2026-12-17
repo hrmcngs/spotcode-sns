@@ -4,6 +4,10 @@
 iOS版と同じSwiftUI画面・Bundle ID `computer.ngs.hrmc.Spotcode` を使います。
 ElectronのDMGはApp Store Connectへの提出には使いません。
 
+## 現在の更新版: 1.0.5（26）
+
+2026年11月24日、現在のソースからApple Silicon・Intel両対応の `macos/Spotcode-1.0.5-26.xcarchive` を作成し、自動署名でApp Store Connectへアップロードしました。`Upload succeeded` を確認し、Apple側のパッケージ処理が開始されています。審査提出は未実施です。以下の過去の作業記録にある署名エラーは、今回のアップロードでは発生していません。
+
 ## Archiveを作成する
 
 ```bash

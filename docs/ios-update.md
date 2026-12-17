@@ -4,7 +4,7 @@
 
 2026年12月17日、iPhone/iPadでSwiftUI画面を直接起動する1.0.6（27）の署名付きアーカイブを作成し、App Store Connectへアップロードしました。`Upload succeeded` を確認済みです。Apple側の処理と審査提出は別途必要です。認証とビルドの詳細は [ios-setup.md](ios-setup.md) を参照してください。
 
-1.0.5（25）のアップロード時はAppleから `PLA Update available` が返されました。チームのAccount Holderによる最新Program License Agreementへの同意が必要です。同時に配布署名証明書の不足も報告されているため、契約同意後に自動署名によるアップロードを再実行し、証明書の取得を確認します。アーカイブ作成とApp Store Connectへのアップロード・審査提出は別の操作です。
+2026年11月24日、既存の1.0.5（26）アーカイブを自動署名でApp Store Connectへ再アップロードし、`Upload succeeded` を確認しました。Apple側のパッケージ処理が開始されています。以前の1.0.5（25）で発生した `PLA Update available` と配布署名証明書のエラーは、今回のアップロードでは発生していません。審査提出は未実施です。
 
 ## 過去の更新手順: 1.0.1（15）
 
