@@ -46,15 +46,15 @@ npm run start:web         # http://localhost:8080
 npm install
 npm run start:electron
 
-# App
-npm run cap:open:ios   
+# iPhone / iPad native app
+bash ios/build.sh preview
 ```
 
 ## macOS アプリ
 
 Mac App Store用のネイティブ版は [提出手順](docs/macos-app-store.md) を参照してください。
 
-iPhone/iPad版の通常画面は公開中のWeb版を読み込みます。初回のアプリ更新後は、Web側の改善を次回起動・画面更新で反映できます。従来画面はメニューの「端末の機能を開く」から利用します。ログインの移行・配信・オフライン時の動作は [iOSセットアップ](docs/ios-setup.md) を参照してください。
+iPhone/iPad版はSwiftUIの画面をアプリ内で直接起動します。画面や端末機能の更新にはアプリの再ビルドと配布が必要です。詳しくは [iOSセットアップ](docs/ios-setup.md) を参照してください。
 `bash scripts/build-macos.sh` でMac CatalystのArchiveを作成できます。
 提出用PKG・Archive・スクリーンショットは、プロジェクト直下の [`macos/`](macos/) にまとめています。
 
