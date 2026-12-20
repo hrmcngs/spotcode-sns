@@ -422,7 +422,7 @@ struct RootView: View {
         .blur(radius: showLogin ? 4 : 0)
         #endif
         .sheet(isPresented: $showLogin) { LoginView(isPresented: $showLogin).environmentObject(model) }
-        .sheet(isPresented: $composing) { ComposeView(isPresented: $composing).environmentObject(model) }
+        .fullScreenCover(isPresented: $composing) { ComposeView(isPresented: $composing).environmentObject(model) }
         .alert(NSLocalizedString("エラー", comment: ""), isPresented: Binding(
             get: { model.errorMessage != nil },
             set: { if !$0 { model.errorMessage = nil } }
@@ -1196,7 +1196,7 @@ private struct InlineComposer: View {
          .overlay(alignment: .bottom) { Rectangle().fill(SpotcodeTheme.border).frame(height: 1) }
          .onAppear { applyRepositoryRequest(repositoryComposeURL) }
          .onChange(of: repositoryComposeURL) { applyRepositoryRequest($0) }
-         .sheet(isPresented: $showLocationPicker) {
+         .fullScreenCover(isPresented: $showLocationPicker) {
              LocationPickerSheet(spot: $selectedSpot, isPresented: $showLocationPicker)
          }
          .sheet(isPresented: $showPhotoPicker) { PhotoLibraryPicker(images: $photos) }
@@ -3096,7 +3096,7 @@ struct ComposeView: View {
         .controlSize(SpotcodeLayout.controlSize)
         .buttonStyle(SpotcodePlainButtonStyle())
         .macTextSizePreference()
-        .sheet(isPresented: $showLocationPicker) { LocationPickerSheet(spot: $selectedSpot, isPresented: $showLocationPicker) }
+        .fullScreenCover(isPresented: $showLocationPicker) { LocationPickerSheet(spot: $selectedSpot, isPresented: $showLocationPicker) }
         .sheet(isPresented: $showPhotoPicker) { PhotoLibraryPicker(images: $photos) }
          .sheet(isPresented: $showCamera) {
              PostCameraSheet { image in
