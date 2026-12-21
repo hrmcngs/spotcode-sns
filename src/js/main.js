@@ -1703,7 +1703,10 @@ document.addEventListener('click', (e) => {
         postEditState.forget(postId);
         post.setAttribute('data-repo-full-name', newRepo);
         post.setAttribute('data-visibility', updated.visibility);
-        if (updated.spot?.pinColor) post.setAttribute('data-spot-pin-color', updated.spot.pinColor);
+        if (updated.spot?.pinColor) {
+          post.setAttribute('data-spot-pin-color', updated.spot.pinColor);
+          post.style.setProperty('--post-pin-color', normalizePinColor(updated.spot.pinColor));
+        }
         // Re-render the body inline — keep the post card in place so
         // scroll position / surrounding cards don't jump.
         // inlineFormat lives in post.js; cheaper than a full refresh().

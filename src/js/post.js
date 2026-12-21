@@ -14,6 +14,7 @@ import { parseGithubLink } from './gh-link.js';
 import { maskHandle, maskName, maskMentionsInText } from './privacy-mode.js';
 import { t }                from './i18n.js';
 import { safeLinkUrl, safeImageUrl } from './safe-url.js';
+import { normalizePinColor } from './display-prefs.js';
 
 function escape(s) {
   return String(s).replace(/[&<>"']/g, c => ({
@@ -251,7 +252,7 @@ export function renderPost(p) {
   const displayName   = maskName(u.handle, u.name);
   const displayHandle = maskHandle(u.handle);
   return (
-    '<article class="post' + (locked ? ' post--locked' : '') + '" data-post-id="' + escape(p.id) + '" data-visibility="' + escape(p.visibility || 'public') + '" data-repo-full-name="' + escape(p.repoFullName || '') + '" data-has-spot="' + (p.spot ? '1' : '0') + '" data-spot-pin-color="' + escape(p.spot?.pinColor || 'pink') + '">' +
+    '<article class="post' + (locked ? ' post--locked' : '') + '" data-post-id="' + escape(p.id) + '" data-visibility="' + escape(p.visibility || 'public') + '" data-repo-full-name="' + escape(p.repoFullName || '') + '" data-has-spot="' + (p.spot ? '1' : '0') + '" data-spot-pin-color="' + escape(p.spot?.pinColor || 'pink') + '" style="--post-pin-color:' + normalizePinColor(p.spot?.pinColor) + '">' +
       '<div class="post__main">' +
         '<div class="post__head">' +
           renderAvatar(u, { tag: 'a', href: profileUrl, title: displayName, extra: 'post__avatar' }) +

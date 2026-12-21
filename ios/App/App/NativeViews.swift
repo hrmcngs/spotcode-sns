@@ -1444,56 +1444,53 @@ private struct PinColorOption: Identifiable {
         .init(id: "violet", label: NSLocalizedString("バイオレット", comment: ""), color: Color(red: 137/255, green: 87/255, blue: 229/255), uiColor: UIColor(red: 137/255, green: 87/255, blue: 229/255, alpha: 1)),
         .init(id: "slate", label: NSLocalizedString("スレート", comment: ""), color: Color(red: 100/255, green: 116/255, blue: 139/255), uiColor: UIColor(red: 100/255, green: 116/255, blue: 139/255, alpha: 1)),
     ]
-    static func normalized(_ value: String?) -> String { all.contains { $0.id == value } ? value! : "pink" }
+    static func isHex(_ value: String) -> Bool { value.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil }
+    static func isValid(_ value: String) -> Bool { isHex(value) || all.contains(where: { $0.id == value }) }
+    static func hex(_ value: String?) -> String {
+        let color = normalized(value)
+        if isHex(color) { return color }
+        return ["pink": "#f91880", "blue": "#1d9bf0", "green": "#2ea043",
+                "amber": "#febc2e", "violet": "#8957e5", "slate": "#64748b"][color] ?? "#f91880"
+    }
+    static func normalized(_ value: String?) -> String {
+        let value = value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if isHex(value) { return value.lowercased() }
+        return all.contains { $0.id == value } ? value : "pink"
+    }
     static func option(_ value: String?) -> PinColorOption { all.first { $0.id == normalized(value) } ?? all[0] }
-    static func uiColor(_ value: String?) -> UIColor { option(value).uiColor }
+    static func uiColor(_ value: String?) -> UIColor {
+        let color = normalized(value)
+        guard isHex(color), let rgb = UInt32(color.dropFirst(), radix: 16) else { return option(color).uiColor }
+        return UIColor(red: CGFloat((rgb >> 16) & 0xff) / 255,
+                       green: CGFloat((rgb >> 8) & 0xff) / 255,
+                       blue: CGFloat(rgb & 0xff) / 255, alpha: 1)
+    }
 }
 
 private struct PinColorPicker: View {
     @Environment(\.appColorTheme) private var appColorTheme
     @Binding var pinColor: String
-    @State private var showingColors = false
+    var hexValues = false
 
     var body: some View {
         let _ = appColorTheme
-        let selected = PinColorOption.option(pinColor)
-
-        Button { showingColors = true } label: {
+        Menu {
+            ForEach(PinColorOption.all) { option in
+                Button {
+                    pinColor = hexValues ? PinColorOption.hex(option.id) : option.id
+                } label: {
+                    Label(option.label, systemImage: PinColorOption.hex(option.id) == PinColorOption.hex(pinColor) ? "checkmark.circle.fill" : "circle.fill")
+                }
+            }
+        } label: {
             HStack(spacing: 6) {
-                Circle().fill(selected.color).frame(width: 11, height: 11)
+                Circle().fill(Color(uiColor: PinColorOption.uiColor(pinColor))).frame(width: 11, height: 11)
                 Text(NSLocalizedString("ピンの色", comment: ""))
             }
             .spotcodeFont(12, weight: .semibold, fallback: .caption.weight(.semibold))
             .foregroundColor(SpotcodeTheme.muted)
             .padding(.horizontal, 10).padding(.vertical, SpotcodeLayout.value(8, 7))
             .overlay(Capsule().stroke(SpotcodeTheme.border, style: StrokeStyle(lineWidth: 1, dash: [5])))
-        }
-        .buttonStyle(.plain)
-        .popover(isPresented: $showingColors) {
-            VStack(spacing: 4) {
-                ForEach(PinColorOption.all) { option in
-                    Button {
-                        pinColor = option.id
-                        showingColors = false
-                    } label: {
-                        HStack(spacing: 10) {
-                            Circle().fill(option.color).frame(width: 16, height: 16)
-                            Text(option.label)
-                            Spacer(minLength: 16)
-                            Image(systemName: "checkmark")
-                                .opacity(option.id == selected.id ? 1 : 0)
-                        }
-                        .foregroundStyle(.primary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(option.id == selected.id ? [.isSelected] : [])
-                }
-            }
-            .padding(8)
-            .frame(minWidth: 190)
         }
         .accessibilityLabel(NSLocalizedString("ピンの色", comment: ""))
     }
@@ -2294,7 +2291,7 @@ Menu {
                                 if let onSpotTap { onSpotTap(post) }
                                 else { showSpotMap = true }
                             } label: {
-                                PostMetadataBadge(icon: "mappin", text: spot.label ?? spot.address ?? NSLocalizedString("選択した場所", comment: ""), color: SpotcodeTheme.accent)
+                                PostMetadataBadge(icon: "mappin", text: spot.label ?? spot.address ?? NSLocalizedString("選択した場所", comment: ""), color: Color(uiColor: PinColorOption.uiColor(spot.pinColor)))
                             }.buttonStyle(SpotcodePlainButtonStyle())
                         }
                         if post.kind == NSLocalizedString("idea", comment: "") { PostMetadataBadge(icon: "sparkles", text: NSLocalizedString("アイデア", comment: ""), color: SpotcodeTheme.warning) }
@@ -2609,7 +2606,7 @@ private struct EditPostView: View {
         _eventDays = State(initialValue: post.eventDays ?? [])
         _postKind = State(initialValue: post.kind)
         _visibility = State(initialValue: post.visibility ?? "public")
-        _pinColor = State(initialValue: PinColorOption.normalized(post.spot?.pinColor))
+        _pinColor = State(initialValue: PinColorOption.hex(post.spot?.pinColor))
     }
 
     var body: some View {
@@ -2634,8 +2631,19 @@ private struct EditPostView: View {
                 HStack(spacing: 10) {
                     PostKindPicker(kind: $postKind)
                     PostAudiencePicker(visibility: $visibility)
-                    if post.spot != nil { PinColorPicker(pinColor: $pinColor) }
+                    if post.spot != nil { PinColorPicker(pinColor: $pinColor, hexValues: true) }
                     Spacer()
+                }
+                if post.spot != nil {
+                    HStack(spacing: 10) {
+                        Circle().fill(Color(uiColor: PinColorOption.uiColor(pinColor)))
+                            .frame(width: 20, height: 20)
+                        TextField("#RRGGBB", text: $pinColor)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled(true)
+                            .font(.system(.body, design: .monospaced))
+                            .accessibilityLabel(NSLocalizedString("ピンの色の16進数コード", comment: ""))
+                    }.spotcodeURLField()
                 }
                 HStack {
                     Image(systemName: "calendar")
@@ -2668,7 +2676,8 @@ private struct EditPostView: View {
                             }
                             saving = false
                         }
-                    }.disabled(saving || bodyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }.disabled(saving || bodyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+                               (post.spot != nil && !PinColorOption.isValid(pinColor)))
                 }
             }
         }.modifier(AppAppearancePreference())
